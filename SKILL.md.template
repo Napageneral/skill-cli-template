@@ -1,0 +1,134 @@
+---
+name: {{name}}
+description: {{description}}
+homepage: https://github.com/{{org}}/{{name}}
+metadata: {"nexus":{"emoji":"{{emoji}}","os":["darwin","linux"],"requires":{"bins":["{{name}}"]},"install":[{"id":"brew","kind":"brew","formula":"{{org}}/tap/{{name}}","bins":["{{name}}"],"label":"Install via Homebrew"},{"id":"go","kind":"shell","script":"go install github.com/{{org}}/{{name}}/cmd/{{name}}@latest","bins":["{{name}}"],"label":"Install via Go"}]}}
+---
+
+# {{Name}}
+
+{{description}}
+
+## Quick Start
+
+```bash
+{{name}} init              # First-time setup (creates ~/.config/{{name}}/)
+{{name}} sync              # Import data from source
+{{name}} search "query"    # Semantic search
+```
+
+## Commands
+
+### Core (every skill CLI has these)
+
+| Command | Description |
+|---------|-------------|
+| `{{name}} init` | First-time setup, creates config and database |
+| `{{name}} sync` | ETL from source (idempotent, incremental) |
+| `{{name}} db query <sql>` | Direct SQL access to local database |
+| `{{name}} search <query>` | Semantic search over indexed content |
+| `{{name}} version` | Show version and build info |
+
+### Domain-Specific
+
+| Command | Description |
+|---------|-------------|
+| `{{name}} ...` | ... |
+
+## Output Formats
+
+All commands support `--json` / `-j` for machine-readable output:
+
+```bash
+{{name}} sync --json           # {"synced": 150, "duration_ms": 1234}
+{{name}} search "foo" --json   # [{"id": "...", "score": 0.95, ...}]
+{{name}} db query "SELECT ..." # [{"col1": "val1", ...}, ...]
+```
+
+## Configuration
+
+Config lives at `~/.config/{{name}}/config.json` (XDG-compliant):
+
+```json
+{
+  "data_dir": "~/Library/Application Support/{{Name}}",
+  "api_key": "...",
+  "sync_interval": "1h"
+}
+```
+
+Data (SQLite database) lives at `~/Library/Application Support/{{Name}}/{{name}}.db` on macOS.
+
+## Bootstrap (for AI agents / computer-use)
+
+This section describes how an AI agent (including computer-use agents) can set up this skill autonomously.
+
+### Prerequisites Check
+
+```bash
+# Check if installed
+which {{name}} && {{name}} version
+
+# If not installed, install via brew (preferred) or go
+brew install {{org}}/tap/{{name}}
+# OR
+go install github.com/{{org}}/{{name}}/cmd/{{name}}@latest
+```
+
+### Automated Setup
+
+```bash
+# 1. Initialize (creates config + empty database)
+{{name}} init
+
+# 2. If API key required, set it
+{{name}} config set api_key "YOUR_KEY"
+# OR set environment variable
+export {{NAME}}_API_KEY="YOUR_KEY"
+
+# 3. Initial sync
+{{name}} sync
+
+# 4. Verify setup
+{{name}} db query "SELECT COUNT(*) as count FROM {{table}}"
+```
+
+### Computer-Use Bootstrap (for browser-based setup)
+
+If this skill requires OAuth or browser-based authentication:
+
+```
+1. Open browser to: {{auth_url}}
+2. Login if prompted
+3. Navigate to: {{setup_url}}
+4. Click "Create credentials" or equivalent
+5. Download JSON file to: ~/.config/{{name}}/credentials.json
+6. Run: {{name}} auth verify
+```
+
+For automated browser control, use `browser-use` or `peekaboo`:
+
+```bash
+browser-use "Navigate to {{auth_url}}, login, create OAuth credentials, download to ~/.config/{{name}}/credentials.json"
+```
+
+## Examples
+
+```bash
+# Common workflows
+{{name}} sync                           # Full sync
+{{name}} sync --since "2024-01-01"      # Incremental sync
+{{name}} search "how to implement X"    # Semantic search
+{{name}} db query "SELECT * FROM {{table}} LIMIT 10"  # Raw SQL
+```
+
+## Troubleshooting
+
+```bash
+# Check database location
+{{name}} config get data_dir
+
+# Reset everything
+rm -rf ~/.config/{{name}} ~/Library/Application\ Support/{{Name}}
+{{name}} init
+```
